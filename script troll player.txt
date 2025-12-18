@@ -1,0 +1,42 @@
+local Players = game:GetService("Players")
+local lp = Players.LocalPlayer
+
+-- thời gian "mất tạm"
+local HIDE_TIME = 600
+
+-- tìm tool nghi là trái ác quỷ
+local function isDevilFruit(tool)
+    if not tool:IsA("Tool") then return false end
+    local name = tool.Name:lower()
+    return name:find("fruit") or name:find("trai") or name:find("devil")
+end
+
+local function hideFruit(player)
+    if player == lp then return end
+    local char = player.Character
+    if not char then return end
+
+    for _,v in pairs(char:GetChildren()) do
+        if isDevilFruit(v) then
+            v.Parent = nil -- ẩn (client only)
+            task.delay(HIDE_TIME, function()
+                if char and char.Parent then
+                    v.Parent = char -- hiện lại
+                end
+            end)
+        end
+    end
+end
+
+-- áp dụng cho tất cả player
+for _,plr in pairs(Players:GetPlayers()) do
+    hideFruit(plr)
+end
+
+-- player mới
+Players.PlayerAdded:Connect(function(plr)
+    plr.CharacterAdded:Connect(function()
+        task.wait(1)
+        hideFruit(plr)
+    end)
+end)
